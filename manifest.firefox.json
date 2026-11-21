@@ -49,6 +49,11 @@
       "matches": ["https://sigaa.ufrn.br/sigaa/*"],
       "js": ["src/api/browserApi.js", "src/content/themeInjection.js"],
       "run_at": "document_start"
+    },
+    {
+      "matches": ["https://sigaa.ufrn.br/sigaa/*"],
+      "js": ["src/api/browserApi.js", "src/content/openQueueDone.js"],
+      "run_at": "document_end"
     }
   ],
 
@@ -56,6 +61,10 @@
     {
       "resources": ["assets/*", "styles/*"],
       "matches": ["<all_urls>"]
+    },
+    {
+      "resources": ["src/open/*", "src/api/browserApi.js"],
+      "matches": ["https://sigaa.ufrn.br/*"]
     }
   ],
 

@@ -50,6 +50,20 @@ function buildFullHref(actionUrl, originalForm, params) {
   return url.toString();
 }
 
+/**
+ * Links abertos em nova guia passam pela página src/open/open.html da extensão.
+ * Ela espera sua vez (fila no background) antes de carregar a página do SIGAA,
+ * pois o SIGAA guarda o estado na sessão do servidor: várias guias carregando
+ * ao mesmo tempo sobrescrevem umas às outras e todas acabam na mesma página.
+ */
+function buildOpenerHref(fullHref) {
+  return (
+    browserAPI.runtime.getURL("src/open/open.html") +
+    "#" +
+    encodeURIComponent(fullHref)
+  );
+}
+
 // Adiciona o eventListener para overloading
 function patchJsfLink(element) {
   const onclick = element.getAttribute("onclick");
@@ -64,9 +78,10 @@ function patchJsfLink(element) {
 
   const actionUrl = originalForm.action;
 
-  // Para que funcione também com 'Abrir em nova guia'
+  // Para que funcione também com 'Abrir em nova guia', clique do meio e Ctrl+clique
   const fullHref = buildFullHref(actionUrl, originalForm, params);
-  element.setAttribute("href", fullHref);
+  const openerHref = buildOpenerHref(fullHref);
+  element.setAttribute("href", openerHref);
   element.style.cursor = "pointer";
 
   element.removeAttribute("onclick");
@@ -74,21 +89,27 @@ function patchJsfLink(element) {
   element.addEventListener(
     "click",
     function (event) {
-      const isMiddleClick = event.button === 1;
-      const isNewTabIntent = event.ctrlKey || event.metaKey || isMiddleClick;
+      const isNewTabIntent =
+        event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0;
 
       // Bloqueia completamente o JSF
-      event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
+
+      if (isNewTabIntent) {
+        // Em links <a> o navegador abre o href (openerHref) normalmente
+        if (element.tagName !== "A") {
+          event.preventDefault();
+          window.open(openerHref, "_blank");
+        }
+        return;
+      }
+
+      event.preventDefault();
 
       const form = document.createElement("form");
       form.method = "POST";
       form.action = actionUrl;
-
-      if (isNewTabIntent) {
-        form.target = "_blank";
-      }
 
       const inputs = originalForm.querySelectorAll("input, select, textarea");
 

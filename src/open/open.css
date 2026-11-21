@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #333333;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1e1e;
+    --fg: #dddddd;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Arial, sans-serif;
+}
