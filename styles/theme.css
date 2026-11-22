@@ -5,12 +5,15 @@
 
     --bg-container: rgba(20, 20, 20, 0.9);
     --bg-header: rgba(30, 30, 30, 0.95);
+    --bg-overlay: #181818;
 
     --bg-input: #1a1a1a;
 
-    --border-global: #111;
+    --border-global: #2a2a2a;
     --border-soft: #333;
     --border-input: #444;
+
+    --shadow-soft: rgba(255, 255, 255, 0.06);
 
     --link-color: #4dabf7;
 
@@ -18,13 +21,13 @@
     --scrollbar-thumb-hover: #666;
     --scrollbar-track: #0e0e0e;
 
-    --shadow-soft: rgba(255,255,255,0.03);
 }
 
-/* Reset do css antigo */
+/* Reset do css antigo. O tema carrega antes do CSS do SIGAA, então sem
+   !important o fundo azul/branco do SIGAA vence */
 html,
 body {
-    background-color: var(--bg-main);
+    background-color: var(--bg-main) !important;
     color: var(--text-main) !important;
 }
 
@@ -64,8 +67,30 @@ th {
     background-color: var(--bg-container) !important;
 }
 
+/* Contorno só nas caixas mais internas (sem outras caixas dentro). Na turma
+   virtual as caixas são aninhadas e, com contorno em todas, as linhas se
+   empilhavam umas dentro das outras */
 div, section {
+  box-shadow: none !important;
+}
+
+div:not(:has(div, section)),
+section:not(:has(div, section)) {
   box-shadow: inset 0 0 0 1px var(--shadow-soft) !important;
+}
+
+/* Elementos que ficam por cima da página (aviso de cookies, janelas modais,
+   submenus): fundo opaco para o texto de baixo não aparecer através deles */
+.cookie-consent-modal,
+.rich-mpnl-body,
+.rich-mpnl-header,
+.rich-mpnl-content,
+.rich-mp-content,
+.rich-menu-list-bg,
+.ui-dialog,
+.ui-dialog-content,
+[class*="SubMenu"] {
+    background-color: var(--bg-overlay) !important;
 }
 
 /* table headers mais escuros */

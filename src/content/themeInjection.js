@@ -46,7 +46,12 @@ function applyWallpaper(theme) {
     }
     `;
 
-  document.head.appendChild(backgroundThemeLink);
+  getStyleParent().appendChild(backgroundThemeLink);
+}
+
+// Em document_start o <head> pode ainda não existir
+function getStyleParent() {
+  return document.head || document.documentElement;
 }
 
 // Injeta um tema na página
@@ -57,7 +62,7 @@ function injectTheme() {
   themeLink.rel = "stylesheet";
   themeLink.href = url;
 
-  document.head.appendChild(themeLink);
+  getStyleParent().appendChild(themeLink);
 }
 
 // Remove um tema aplicado
